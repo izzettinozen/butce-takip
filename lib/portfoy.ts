@@ -31,7 +31,7 @@ export interface PortfoyAracSatiri {
 }
 
 export interface PortfoyOzet {
-  /** Net Yatırım = tüm alış − tüm satış − tüm çekme. */
+  /** Net Yatırım = tüm alış − tüm satış (çekme bekleyen nakitten düşer). */
   toplamYatirilan: number;
   /** Tüm araçların güncel değerleri toplamı. */
   mevcutDeger: number;
@@ -50,16 +50,14 @@ export function portfoyOzetHesapla(
   araclar: YatirimArac[],
   islemler: Pick<YatirimIslem, "arac_id" | "tip" | "adet" | "tutar">[],
 ): PortfoyOzet {
-  // İşlemleri araca göre grupla; araçsız (çekme) global toplamlara girer.
+  // İşlemleri araca göre grupla; araçsız işlemler (çekme) gruplara girmez.
   const aracGrup = new Map<string, IslemOzet[]>();
   let alisAll = 0;
   let satisAll = 0;
-  let cekmeAll = 0;
   for (const i of islemler) {
     const tutar = Number(i.tutar);
     if (i.tip === "alis") alisAll += tutar;
     else if (i.tip === "satis") satisAll += tutar;
-    else if (i.tip === "cekme") cekmeAll += tutar;
     if (i.arac_id) {
       const arr = aracGrup.get(i.arac_id) ?? [];
       arr.push({ tip: i.tip, adet: i.adet, tutar: i.tutar });
@@ -67,7 +65,10 @@ export function portfoyOzetHesapla(
     }
   }
 
-  const toplamYatirilan = alisAll - satisAll - cekmeAll;
+  // Çekme bekleyen nakitten yapılır (araçsız), araçlardaki parayı
+  // azaltmaz → toplam yatırılana dahil edilmez; yalnızca bekleyen
+  // nakit hesabını etkiler (lib/bekleyen-nakit.ts).
+  const toplamYatirilan = alisAll - satisAll;
 
   let negatifMiktarVar = false;
   const satirlar: PortfoyAracSatiri[] = araclar.map((a) => {

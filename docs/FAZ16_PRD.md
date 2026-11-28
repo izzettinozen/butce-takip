@@ -329,9 +329,9 @@ Her araç için tek satır
 
 **1. Toplam Yatırılan**
 ```
-Net Yatırım = (Tüm Alışlar - Tüm Satışlar - Tüm Çekmeler)
+Net Yatırım = (Tüm Alışlar - Tüm Satışlar)
 ```
-Şu an yatırımda olan net tutar.
+Şu an yatırımda olan net tutar. Çekme bekleyen nakitten yapıldığı için buraya dahil edilmez.
 
 **2. Mevcut Değer**
 ```
